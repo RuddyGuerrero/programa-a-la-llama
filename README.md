@@ -24,7 +24,7 @@ Cada comando cuenta como 1 instrucción; un `repite` cuenta 1 más lo que tiene 
 
 1. Primeros pasos · 2. Curvas · 3. La escalera · 4. Hora punta · 5. Salto de arbustos · 6. ¡Gol! · 7. Serpiente · 8. Jefe final
 
-Las soluciones de referencia están en la propia página, en el desplegable "Soluciones para el profe".
+Las soluciones no están en el repositorio: las tiene el profe.
 
 ## Estructura
 

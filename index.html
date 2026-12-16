@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Programa a la llama</title>
-<meta name="claude:search" content="Juego de programación por niveles en el que se escribe código para guiar a una llama pixelada por un campo de césped. Hay que recoger chocolates, esquivar coches, saltar arbustos y meter un balón en la portería con un número limitado de instrucciones, usando bucles y funciones. Incluye marcador por equipos para jugar en clase, al estilo de los juegos de robots programables.">
+<meta name="claude:search" content="Juego de programación por niveles en el que se escribe código para guiar a una llama pixelada por un campo de césped. Hay que recoger chocolates, esquivar coches, saltar arbustos y meter un balón en la portería con un número limitado de instrucciones, usando bucles y funciones. Incluye marcador por equipos y selector del equipo que juega para usarlo en clase, al estilo de los juegos de robots programables.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -88,6 +88,8 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;
 .run button:disabled{opacity:.5;cursor:default}
 .run label{margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:500}
 .run select{min-height:44px;border-radius:8px;border:0;padding:0 8px;font-size:16px}
+.who{display:flex;align-items:center;gap:10px;margin-top:10px;background:#ffd23f;color:var(--navy);border-radius:8px;padding:6px 10px;font-weight:800}
+.who select{flex:1;min-height:44px;border:0;border-radius:6px;padding:0 8px;font:800 18px Rubik,system-ui,sans-serif;color:var(--navy);background:#fff}
 #msg{margin:10px 0 0;min-height:1.5em;font-weight:600}
 #msg.bad{color:#ff9aac}#msg.good{color:#ffd23f}
 
@@ -105,16 +107,12 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;
 .team.on .row .pick{background:#ffd23f;color:var(--navy)}
 .small{border:0;background:transparent;color:#fff;text-decoration:underline;min-height:44px;font-size:15px}
 
-.ref{margin-top:22px;display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-@media(max-width:760px){.ref{grid-template-columns:minmax(0,1fr)}}
+.ref{margin-top:22px}
 .ref section{background:#fff;color:var(--ink);border-radius:14px;padding:14px 16px;box-shadow:0 6px 0 #050d2b}
 .ref h2{margin:0 0 8px;font-size:22px;font-weight:800}
 .ref dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px}
 .ref dt{font:700 15px 'JetBrains Mono',monospace;color:#c0002a}
 .ref dd{margin:0}
-.ref pre{background:#061033;color:#e8efff;border-radius:8px;padding:10px;font:14px/1.5 'JetBrains Mono',monospace;overflow-x:auto}
-details summary{cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center}
-details h3{margin:12px 0 4px;font-size:16px}
 footer{margin-top:22px;text-align:center;font-weight:500;opacity:.9}
 </style>
 </head>
@@ -148,6 +146,7 @@ footer{margin-top:22px;text-align:center;font-weight:500;opacity:.9}
       <div class="editor">
         <div class="ehead"><label for="code">Vuestro programa</label><span id="count">0 / 0</span></div>
         <div class="code"><pre id="gut" aria-hidden="true">1</pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código"></textarea></div>
+        <div class="who"><label for="who">Juega</label><select id="who"></select></div>
         <div class="run">
           <button id="go" type="button">Ejecutar</button>
           <button id="reset" type="button">Reiniciar</button>
@@ -162,7 +161,7 @@ footer{margin-top:22px;text-align:center;font-weight:500;opacity:.9}
   </main>
 
   <section class="teams" aria-label="Marcador">
-    <h2>Marcador <span>Elige el equipo que juega antes de ejecutar. Cada fallo resta 20 puntos al premio del nivel.</span></h2>
+    <h2>Marcador <span>El equipo que juega se elige junto al botón Ejecutar. Cada fallo resta 20 puntos al premio del nivel.</span></h2>
     <div id="teamList"></div>
     <button class="small" id="resetScores" type="button">Poner el marcador a cero</button>
   </section>
@@ -181,12 +180,6 @@ footer{margin-top:22px;text-align:center;font-weight:500;opacity:.9}
         <dt>funcion F() { }</dt><dd>Crea un comando nuevo; se usa con F().</dd>
       </dl>
       <p>Los coches avanzan una casilla cada turno. Cada comando cuenta como 1 instrucción, aunque lleve número; un repite cuenta 1 más lo de dentro.</p>
-    </section>
-    <section>
-      <details>
-        <summary>Soluciones para el profe</summary>
-        <div id="sols"></div>
-      </details>
     </section>
   </div>
   <footer>Navarra Code &amp; Game 2026 · Civivox Pompelo · sábado 19 de diciembre</footer>

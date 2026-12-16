@@ -271,8 +271,7 @@
         '#L.C.P#',
         '#.....#',
         '#######'
-      ],
-      sol: 'avanza(2)\ncoge()\navanza(2)'
+      ]
     },
     {
       name: 'Curvas', allow: ['avanza','coge','izq','der'], pts: 80, dir: 1, max: 8,
@@ -284,8 +283,7 @@
         '###C..#',
         '#####P#',
         '#######'
-      ],
-      sol: 'avanza(2)\ngira_der()\navanza(2)\ncoge()\ngira_izq()\navanza(2)\ngira_der()\navanza()'
+      ]
     },
     {
       name: 'La escalera', allow: ['avanza','coge','izq','der','repite'], pts: 120, dir: 2, max: 7,
@@ -299,8 +297,7 @@
         '####C.##',
         '#####P##',
         '########'
-      ],
-      sol: 'repite(4) {\n  avanza()\n  coge()\n  gira_izq()\n  avanza()\n  gira_der()\n}\navanza()'
+      ]
     },
     {
       name: 'Hora punta', allow: ['avanza','coge','izq','der','repite','espera'], pts: 150, dir: 1, max: 7,
@@ -314,8 +311,7 @@
         '###.#.###',
         '#########'
       ],
-      cars: [{ path: bounce(3, 1, 5), start: 3 }, { path: bounce(5, 1, 5), start: 3 }],
-      sol: 'avanza()\ncoge()\nrepite(2) {\n  espera()\n  avanza(2)\n  coge()\n}\navanza()'
+      cars: [{ path: bounce(3, 1, 5), start: 3 }, { path: bounce(5, 1, 5), start: 3 }]
     },
     {
       name: 'Salto de arbustos', allow: ['avanza','coge','izq','der','repite','espera','salta'], pts: 150, dir: 1, max: 5,
@@ -324,8 +320,7 @@
         '###########',
         '#L.#C#.#C#P',
         '###########'
-      ],
-      sol: 'avanza()\nrepite(2) {\n  salta()\n  coge()\n  salta()\n}'
+      ]
     },
     {
       name: '¡Gol!', allow: ['avanza','coge','izq','der','repite','espera','salta'], pts: 200, dir: 1, max: 7,
@@ -338,8 +333,7 @@
         '#.##.##.#',
         '#...G...#',
         '#########'
-      ],
-      sol: 'avanza(5)\ncoge()\ngira_der()\ngira_der()\navanza(2)\ngira_izq()\navanza(3)'
+      ]
     },
     {
       name: 'Serpiente', pts: 250, dir: 1, max: 13,
@@ -352,8 +346,7 @@
         '#.#######',
         '#.CCCCCP#',
         '#########'
-      ],
-      sol: 'funcion F() {\n  repite(5) {\n    avanza()\n    coge()\n  }\n  avanza()\n}\nrepite(2) {\n  F()\n  gira_der()\n  avanza(2)\n  gira_der()\n  F()\n  gira_izq()\n  avanza(2)\n  gira_izq()\n}'
+      ]
     },
     {
       name: 'Jefe final', pts: 400, dir: 1, max: 10,
@@ -367,8 +360,7 @@
         '##G..B..#',
         '#########'
       ],
-      cars: [{ path: bounceX(3, 4, 7), start: 0 }],
-      sol: 'repite(3) {\n  salta()\n  coge()\n}\ngira_der()\nespera()\navanza(3)\ncoge()\navanza()\ngira_der()\navanza(4)'
+      cars: [{ path: bounceX(3, 4, 7), start: 0 }]
     }
   ];
 

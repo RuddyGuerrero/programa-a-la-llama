@@ -158,6 +158,7 @@
     clearTimeout(timer);
     running = false;
     $('go').disabled = false;
+    $('who').disabled = false;
   }
 
   function teamName(i) { return st.teams[i] ? st.teams[i].n || `Equipo ${i + 1}` : 'Equipo'; }
@@ -173,7 +174,7 @@
     $('board').classList.add('shake');
     gutter(null, line);
     say(line ? `Línea ${line}: ${text}` : text, 'bad');
-    overlay('bad', '¡Bug!', `${text}. ${teamName(st.active)} lleva ${st.fails[k]} ${st.fails[k] === 1 ? 'fallo' : 'fallos'} en este nivel.`);
+    overlay('bad', `¡Bug! · ${teamName(st.active)}`, `${text}. ${teamName(st.active)} lleva ${st.fails[k]} ${st.fails[k] === 1 ? 'fallo' : 'fallos'} en este nivel.`);
   }
 
   function onWin(count) {
@@ -195,7 +196,7 @@
     renderTeams();
     gutter();
     say('¡Nivel superado! ' + text, 'good');
-    overlay('win', '¡Nivel superado!', text);
+    overlay('win', `¡Nivel superado, ${teamName(st.active)}!`, text);
   }
 
   function run() {
@@ -217,7 +218,8 @@
     drawSprites(null);
     running = true;
     $('go').disabled = true;
-    say('Ejecutando…');
+    say(`Ejecutando · juega ${teamName(st.active)}`);
+    $('who').disabled = true;
     let i = 0;
     const delay = Number($('speed').value) || 320;
     const stepOnce = () => {
@@ -251,8 +253,8 @@
       </div>`).join('');
   }
 
-  function renderSols() {
-    $('sols').innerHTML = E.LEVELS.map((l, i) => `<h3>${i + 1}. ${esc(l.name)} (${l.max})</h3><pre>${esc(l.sol)}</pre>`).join('');
+  function renderWho() {
+    $('who').innerHTML = st.teams.map((t, i) => `<option value="${i}"${i === st.active ? ' selected' : ''}>${esc(t.n || 'Equipo ' + (i + 1))}</option>`).join('');
   }
 
   function selectLevel(i) {
@@ -290,7 +292,7 @@
     renderPanel();
     buildBoard();
     renderTeams();
-    renderSols();
+    renderWho();
 
     $('levels').addEventListener('click', e => {
       const b = e.target.closest('button');
@@ -316,6 +318,7 @@
       }
     });
     $('go').addEventListener('click', run);
+    $('who').addEventListener('change', e => { st.active = Number(e.target.value); save(); renderTeams(); });
     $('reset').addEventListener('click', () => { stop(); hideOverlay(); buildBoard(); gutter(); say(''); });
     $('clear').addEventListener('click', () => { $('code').value = ''; st.codes[st.lvl] = ''; save(); updateCount(); $('code').focus(); });
     $('overBtn').addEventListener('click', () => {
@@ -331,10 +334,11 @@
       if (b.dataset.adj !== undefined) st.teams[Number(b.dataset.adj)].p += Number(b.dataset.v);
       save();
       renderTeams();
+      renderWho();
     });
     $('teamList').addEventListener('input', e => {
       const i = Number(e.target.dataset.i);
-      if (st.teams[i]) { st.teams[i].n = e.target.value; save(); }
+      if (st.teams[i]) { st.teams[i].n = e.target.value; save(); renderWho(); }
     });
     $('resetScores').addEventListener('click', () => {
       st.teams.forEach(t => { t.p = 0; });
