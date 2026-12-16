@@ -2,7 +2,7 @@
   const E = window.LlamaEngine;
   const $ = id => document.getElementById(id);
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const KEY = 'llama-bot-v1';
+  const KEY = 'llama-bot-v2';
   const CHOC = '<svg viewBox="0 0 16 12" shape-rendering="crispEdges"><rect x="0" y="0" width="16" height="12" fill="#3b1d0e"/><rect x="1" y="1" width="14" height="10" fill="#7a3f1d"/><path d="M1 1h4v4H1zM6 1h4v4H6zM11 1h4v4h-4zM1 6h4v5H1zM6 6h4v5H6zM11 6h4v5h-4z" fill="#9a5528"/><rect x="0" y="7" width="16" height="5" fill="#ff1f4b"/><rect x="0" y="7" width="16" height="1" fill="#ff8aa0"/><rect x="6" y="8" width="4" height="3" fill="#fff"/></svg>';
   const CHIPS = {
     avanza: 'avanza()', izq: 'gira_izq()', der: 'gira_der()', coge: 'coge()', espera: 'espera()', salta: 'salta()',
@@ -13,8 +13,7 @@
   const fresh = () => ({
     lvl: 0,
     codes: { 0: 'avanza(2)\n' },
-    teams: ['Equipo 1', 'Equipo 2', 'Equipo 3', 'Equipo 4'].map(n => ({ n, p: 0 })),
-    active: 0,
+    score: 0,
     fails: {}, scored: {}, done: {}
   });
   let st = fresh();
@@ -26,7 +25,8 @@
   function load(data) {
     let d = data && data.lvl !== undefined ? data : null;
     if (!d) { try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; } }
-    if (d && Array.isArray(d.teams)) st = Object.assign(fresh(), d);
+    if (d && typeof d === 'object' && d.codes) st = Object.assign(fresh(), d);
+    if (!Number.isFinite(st.score)) st.score = 0;
     if (!(st.lvl >= 0 && st.lvl < E.LEVELS.length)) st.lvl = 0;
   }
 
@@ -158,14 +158,15 @@
     clearTimeout(timer);
     running = false;
     $('go').disabled = false;
-    $('who').disabled = false;
   }
 
-  function teamName(i) { return st.teams[i] ? st.teams[i].n || `Equipo ${i + 1}` : 'Equipo'; }
+  function renderScore() {
+    $('score').textContent = `${st.score} ${st.score === 1 ? 'punto' : 'puntos'}`;
+  }
 
   function onFail(text, line, where) {
     stop();
-    const k = `${st.active}-${st.lvl}`;
+    const k = st.lvl;
     st.fails[k] = (st.fails[k] || 0) + 1;
     save();
     if (where) drawSprites(where);
@@ -174,29 +175,29 @@
     $('board').classList.add('shake');
     gutter(null, line);
     say(line ? `Línea ${line}: ${text}` : text, 'bad');
-    overlay('bad', `¡Bug! · ${teamName(st.active)}`, `${text}. ${teamName(st.active)} lleva ${st.fails[k]} ${st.fails[k] === 1 ? 'fallo' : 'fallos'} en este nivel.`);
+    overlay('bad', '¡Bug!', `${text}. Llevas ${st.fails[k]} ${st.fails[k] === 1 ? 'fallo' : 'fallos'} en este nivel: cada uno resta 20 puntos al premio.`);
   }
 
   function onWin(count) {
     stop();
     const l = lv();
-    const k = `${st.active}-${st.lvl}`;
+    const k = st.lvl;
     let text;
     if (st.scored[k]) {
-      text = `${teamName(st.active)} ya cobró este nivel.`;
+      text = `Este nivel ya lo tenías superado, así que no suma puntos. Lo hiciste con ${count} instrucciones.`;
     } else {
       const pts = Math.max(Math.round(l.pts * 0.4), l.pts - 20 * (st.fails[k] || 0));
-      st.teams[st.active].p += pts;
+      st.score += pts;
       st.scored[k] = true;
-      text = `+${pts} puntos para ${teamName(st.active)} con ${count} instrucciones.`;
+      text = `+${pts} puntos con ${count} instrucciones.`;
     }
     st.done[st.lvl] = true;
     save();
     renderLevels();
-    renderTeams();
+    renderScore();
     gutter();
     say('¡Nivel superado! ' + text, 'good');
-    overlay('win', `¡Nivel superado, ${teamName(st.active)}!`, text);
+    overlay('win', '¡Nivel superado!', text);
   }
 
   function run() {
@@ -218,8 +219,7 @@
     drawSprites(null);
     running = true;
     $('go').disabled = true;
-    say(`Ejecutando · juega ${teamName(st.active)}`);
-    $('who').disabled = true;
+    say('Ejecutando…');
     let i = 0;
     const delay = Number($('speed').value) || 320;
     const stepOnce = () => {
@@ -238,23 +238,6 @@
       timer = setTimeout(stepOnce, delay);
     };
     timer = setTimeout(stepOnce, 150);
-  }
-
-  function renderTeams() {
-    $('teamList').innerHTML = st.teams.map((t, i) => `
-      <div class="team ${i === st.active ? 'on' : ''}">
-        <input id="team-${i}" data-i="${i}" value="${esc(t.n)}" aria-label="Nombre del equipo ${i + 1}">
-        <div class="pts">${t.p}</div>
-        <div class="row">
-          <button type="button" class="pick" data-pick="${i}">${i === st.active ? 'Juega ahora' : 'Elegir'}</button>
-          <button type="button" data-adj="${i}" data-v="-10" aria-label="Restar 10">−</button>
-          <button type="button" data-adj="${i}" data-v="10" aria-label="Sumar 10">+</button>
-        </div>
-      </div>`).join('');
-  }
-
-  function renderWho() {
-    $('who').innerHTML = st.teams.map((t, i) => `<option value="${i}"${i === st.active ? ' selected' : ''}>${esc(t.n || 'Equipo ' + (i + 1))}</option>`).join('');
   }
 
   function selectLevel(i) {
@@ -291,8 +274,7 @@
     renderLevels();
     renderPanel();
     buildBoard();
-    renderTeams();
-    renderWho();
+    renderScore();
 
     $('levels').addEventListener('click', e => {
       const b = e.target.closest('button');
@@ -318,7 +300,6 @@
       }
     });
     $('go').addEventListener('click', run);
-    $('who').addEventListener('change', e => { st.active = Number(e.target.value); save(); renderTeams(); });
     $('reset').addEventListener('click', () => { stop(); hideOverlay(); buildBoard(); gutter(); say(''); });
     $('clear').addEventListener('click', () => { $('code').value = ''; st.codes[st.lvl] = ''; save(); updateCount(); $('code').focus(); });
     $('overBtn').addEventListener('click', () => {
@@ -327,25 +308,11 @@
       if (won && st.lvl < E.LEVELS.length - 1) selectLevel(st.lvl + 1);
       else { buildBoard(); gutter(); }
     });
-    $('teamList').addEventListener('click', e => {
-      const b = e.target.closest('button');
-      if (!b) return;
-      if (b.dataset.pick !== undefined) st.active = Number(b.dataset.pick);
-      if (b.dataset.adj !== undefined) st.teams[Number(b.dataset.adj)].p += Number(b.dataset.v);
-      save();
-      renderTeams();
-      renderWho();
-    });
-    $('teamList').addEventListener('input', e => {
-      const i = Number(e.target.dataset.i);
-      if (st.teams[i]) { st.teams[i].n = e.target.value; save(); renderWho(); }
-    });
     window.addEventListener('storage', e => {
       if (e.key !== KEY || running) return;
       load(null);
       renderLevels();
-      renderTeams();
-      renderWho();
+      renderScore();
       $('code').value = st.codes[st.lvl] ?? '// Escribe aquí vuestro programa\n';
       updateCount();
     });

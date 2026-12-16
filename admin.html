@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zona del profe</title>
-<meta name="claude:search" content="Panel protegido con contraseña para el profesor de un juego de programación por niveles. Tras desbloquearlo muestra las soluciones de cada nivel, permite cargarlas en el juego y gestionar el marcador de los equipos. Estilo de cielo azul y paneles azul marino como un panel de administración.">
+<meta name="claude:search" content="Panel protegido con contraseña para el profesor de un juego de programación por niveles. Tras desbloquearlo muestra las soluciones de cada nivel, permite cargarlas en el juego y reiniciar el progreso guardado en el navegador. Estilo de cielo azul y paneles azul marino como un panel de administración.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -41,8 +41,6 @@ input{min-height:46px;border:0;border-radius:8px;padding:0 12px;font-size:16px;c
 pre{margin:0;background:#061033;color:#e8efff;border-radius:8px;padding:10px;font:14px/1.55 'JetBrains Mono',monospace;overflow-x:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row .btn{min-height:44px;font-size:15px}
-.teams{display:grid;gap:8px}
-.team{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
 .note{opacity:.9;font-size:15px;margin:10px 0 0}
 #msg{min-height:1.5em;font-weight:700;color:#ffd23f;margin:10px 0 0}
 </style>
@@ -73,11 +71,10 @@ pre{margin:0;background:#061033;color:#e8efff;border-radius:8px;padding:10px;fon
     </section>
 
     <section class="card">
-      <h2>Marcador</h2>
-      <div class="teams" id="teams"></div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn" type="button" id="saveTeams">Guardar marcador</button>
-        <button class="btn warn" type="button" id="resetAll">Reiniciar marcador y progreso</button>
+      <h2>Progreso de este ordenador</h2>
+      <p class="note" style="margin:0 0 12px">Cada chaval guarda sus puntos y niveles en su propio navegador. Este botón los borra solo en el ordenador donde lo pulses.</p>
+      <div class="row">
+        <button class="btn warn" type="button" id="resetAll">Reiniciar puntos y progreso</button>
         <button class="btn alt" type="button" id="lockAgain">Cerrar sesión</button>
       </div>
       <p id="msg" role="status"></p>
@@ -91,7 +88,7 @@ pre{margin:0;background:#061033;color:#e8efff;border-radius:8px;padding:10px;fon
 {
   const $ = id => document.getElementById(id);
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const KEY = 'llama-bot-v1';
+  const KEY = 'llama-bot-v2';
   const LEVELS = window.LlamaEngine ? window.LlamaEngine.LEVELS : [];
   let sols = [];
 
@@ -111,8 +108,8 @@ pre{margin:0;background:#061033;color:#e8efff;border-radius:8px;padding:10px;fon
   function readState() {
     let st = null;
     try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { st = null; }
-    if (!st || !Array.isArray(st.teams)) {
-      st = { lvl: 0, codes: {}, teams: [1, 2, 3, 4].map(i => ({ n: 'Equipo ' + i, p: 0 })), active: 0, fails: {}, scored: {}, done: {} };
+    if (!st || typeof st !== 'object' || !st.codes) {
+      st = { lvl: 0, codes: {}, score: 0, fails: {}, scored: {}, done: {} };
     }
     return st;
   }
@@ -129,14 +126,6 @@ pre{margin:0;background:#061033;color:#e8efff;border-radius:8px;padding:10px;fon
     }).join('');
   }
 
-  function renderTeams() {
-    const st = readState();
-    $('teams').innerHTML = st.teams.map((t, i) => `<div class="team">
-      <input id="tn-${i}" value="${esc(t.n)}" aria-label="Nombre del equipo ${i + 1}">
-      <input id="tp-${i}" type="number" step="10" value="${Number(t.p) || 0}" aria-label="Puntos del equipo ${i + 1}">
-    </div>`).join('');
-  }
-
   $('lockForm').addEventListener('submit', async e => {
     e.preventDefault();
     $('lockMsg').textContent = 'Comprobando…';
@@ -149,7 +138,6 @@ pre{margin:0;background:#061033;color:#e8efff;border-radius:8px;padding:10px;fon
       $('lock').hidden = true;
       $('panel').hidden = false;
       renderSols();
-      renderTeams();
     } catch (err) {
       $('lockMsg').textContent = err.message === 'nodata' ? 'Este navegador no puede descifrar los datos.' : 'Contraseña incorrecta.';
     } finally {
@@ -176,28 +164,20 @@ pre{margin:0;background:#061033;color:#e8efff;border-radius:8px;padding:10px;fon
     }
   });
 
-  $('saveTeams').addEventListener('click', () => {
-    const st = readState();
-    st.teams = st.teams.map((t, i) => ({ n: $('tn-' + i).value || t.n, p: Number($('tp-' + i).value) || 0 }));
-    say(writeState(st) ? 'Marcador guardado.' : 'No se pudo guardar en este navegador.');
-  });
-
   let armed = false;
   $('resetAll').addEventListener('click', () => {
     if (!armed) {
       armed = true;
       $('resetAll').textContent = '¿Seguro? Pulsa otra vez';
-      setTimeout(() => { armed = false; $('resetAll').textContent = 'Reiniciar marcador y progreso'; }, 4000);
+      setTimeout(() => { armed = false; $('resetAll').textContent = 'Reiniciar puntos y progreso'; }, 4000);
       return;
     }
     armed = false;
-    $('resetAll').textContent = 'Reiniciar marcador y progreso';
+    $('resetAll').textContent = 'Reiniciar puntos y progreso';
     const st = readState();
-    st.teams.forEach(t => { t.p = 0; });
+    st.score = 0;
     st.fails = {}; st.scored = {}; st.done = {};
-    writeState(st);
-    renderTeams();
-    say('Marcador y progreso a cero.');
+    say(writeState(st) ? 'Puntos y progreso a cero en este ordenador.' : 'No se pudo guardar en este navegador.');
   });
 
   $('lockAgain').addEventListener('click', () => {
@@ -208,7 +188,6 @@ pre{margin:0;background:#061033;color:#e8efff;border-radius:8px;padding:10px;fon
     $('pw').focus();
   });
 
-  window.addEventListener('storage', e => { if (e.key === KEY && !$('panel').hidden) renderTeams(); });
 }
 </script>
 </body>

@@ -2,7 +2,7 @@
 
 Juego de programación por niveles creado para la última clase del curso de **Navarra Code & Game 2026**.
 
-Los equipos escriben código para guiar a la llama azul por el campo: recoger chocolates, esquivar coches, saltar arbustos y meter el balón en la portería, sin pasarse del número máximo de instrucciones de cada nivel.
+Cada jugador escribe código para guiar a la llama azul por el campo: recoger chocolates, esquivar coches, saltar arbustos y meter el balón en la portería, sin pasarse del número máximo de instrucciones de cada nivel.
 
 **Jugar:** https://ruddyguerrero.github.io/programa-a-la-llama/
 
@@ -26,7 +26,7 @@ Cada comando cuenta como 1 instrucción; un `repite` cuenta 1 más lo que tiene 
 
 ## Zona del profe
 
-`admin.html` muestra las soluciones, permite cargarlas en el juego y gestionar el marcador. Las soluciones van cifradas en `admin-data.js` (AES-256-GCM, clave derivada de la contraseña con PBKDF2-SHA256), así que sin la contraseña no se pueden leer.
+`admin.html` muestra las soluciones, permite cargarlas en el juego y reiniciar el progreso del navegador. Las soluciones van cifradas en `admin-data.js` (AES-256-GCM, clave derivada de la contraseña con PBKDF2-SHA256), así que sin la contraseña no se pueden leer.
 
 Para cambiar la contraseña o las soluciones:
 
@@ -40,7 +40,7 @@ El archivo de soluciones en claro y la contraseña no se suben al repositorio.
 
 - `index.html`: página y estilos
 - `engine.js`: intérprete del lenguaje, reglas y niveles (sin DOM)
-- `app.js`: interfaz, animación y marcador por equipos
+- `app.js`: interfaz, animación y puntos de cada jugador
 - `admin.html` / `admin-data.js`: zona del profe y datos cifrados
 - `tools/build-admin.js`: genera `admin-data.js`
 - `spr/`: sprites sacados del cartel del evento

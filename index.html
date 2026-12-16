@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Programa a la llama</title>
-<meta name="claude:search" content="Juego de programación por niveles en el que se escribe código para guiar a una llama pixelada por un campo de césped. Hay que recoger chocolates, esquivar coches, saltar arbustos y meter un balón en la portería con un número limitado de instrucciones, usando bucles y funciones. Incluye marcador por equipos y selector del equipo que juega para usarlo en clase, al estilo de los juegos de robots programables.">
+<meta name="claude:search" content="Juego de programación por niveles en el que se escribe código para guiar a una llama pixelada por un campo de césped. Hay que recoger chocolates, esquivar coches, saltar arbustos y meter un balón en la portería con un número limitado de instrucciones, usando bucles y funciones. Cada jugador suma puntos al superar niveles y pierde premio con cada fallo, al estilo de los juegos de robots programables.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -26,6 +26,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 header img{width:76px;height:76px;border:4px solid var(--navy);border-radius:6px;box-shadow:4px 4px 0 var(--navy)}
 h1{margin:0;font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;text-shadow:3px 3px 0 var(--navy)}
 header p{margin:2px 0 0;font-weight:500;opacity:.95}
+.score{margin-left:auto;background:#ffd23f;color:var(--navy);font-weight:800;font-size:24px;border-radius:10px;padding:8px 16px;box-shadow:0 4px 0 #9a7a00}
 
 nav{display:flex;gap:8px;overflow-x:auto;padding:16px 2px 6px;scroll-snap-type:x mandatory}
 nav button{flex:none;scroll-snap-align:start;border:0;background:var(--navy);color:#fff;border-radius:8px;padding:8px 14px;min-height:44px;font-weight:700;box-shadow:0 4px 0 #050d2b;display:flex;gap:8px;align-items:center}
@@ -88,23 +89,9 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;
 .run button:disabled{opacity:.5;cursor:default}
 .run label{margin-left:auto;display:flex;gap:6px;align-items:center;font-weight:500}
 .run select{min-height:44px;border-radius:8px;border:0;padding:0 8px;font-size:16px}
-.who{display:flex;align-items:center;gap:10px;margin-top:10px;background:#ffd23f;color:var(--navy);border-radius:8px;padding:6px 10px;font-weight:800}
-.who select{flex:1;min-height:44px;border:0;border-radius:6px;padding:0 8px;font:800 18px Rubik,system-ui,sans-serif;color:var(--navy);background:#fff}
 #msg{margin:10px 0 0;min-height:1.5em;font-weight:600}
 #msg.bad{color:#ff9aac}#msg.good{color:#ffd23f}
 
-.teams{margin-top:22px;background:var(--navy);border-radius:14px;padding:14px;box-shadow:0 6px 0 #050d2b}
-.teams h2{margin:0 0 10px;font-size:24px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.teams h2 span{font-size:15px;font-weight:500;opacity:.85}
-#teamList{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.team{background:#13286f;border-radius:10px;padding:10px;border:3px solid transparent;display:grid;gap:6px}
-.team.on{border-color:var(--red);background:#1b358a}
-.team input{width:100%;border:0;border-radius:6px;padding:8px;font-size:16px;font-weight:700;background:#fff;color:var(--navy)}
-.team .pts{font-size:40px;line-height:1;font-weight:800}
-.team .row{display:flex;gap:6px;align-items:center}
-.team .row button{min-height:44px;min-width:44px;border:0;border-radius:6px;background:#fff;color:var(--navy);font-weight:800}
-.team .row .pick{flex:1;background:var(--red);color:#fff}
-.team.on .row .pick{background:#ffd23f;color:var(--navy)}
 .small{border:0;background:transparent;color:#fff;text-decoration:underline;min-height:44px;font-size:15px}
 
 .ref{margin-top:22px}
@@ -125,6 +112,7 @@ footer a{color:#fff;display:inline-block;padding:10px 4px}
       <h1>Programa a la llama</h1>
       <p>Navarra Code &amp; Game · reto de fin de curso</p>
     </div>
+    <div class="score" id="score" aria-live="polite">0 puntos</div>
   </header>
 
   <nav id="levels" aria-label="Niveles"></nav>
@@ -147,7 +135,6 @@ footer a{color:#fff;display:inline-block;padding:10px 4px}
       <div class="editor">
         <div class="ehead"><label for="code">Vuestro programa</label><span id="count">0 / 0</span></div>
         <div class="code"><pre id="gut" aria-hidden="true">1</pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código"></textarea></div>
-        <div class="who"><label for="who">Juega</label><select id="who"></select></div>
         <div class="run">
           <button id="go" type="button">Ejecutar</button>
           <button id="reset" type="button">Reiniciar</button>
@@ -160,11 +147,6 @@ footer a{color:#fff;display:inline-block;padding:10px 4px}
       </div>
     </div>
   </main>
-
-  <section class="teams" aria-label="Marcador">
-    <h2>Marcador <span>El equipo que juega se elige junto al botón Ejecutar. Cada fallo resta 20 puntos al premio del nivel.</span></h2>
-    <div id="teamList"></div>
-  </section>
 
   <div class="ref">
     <section>
