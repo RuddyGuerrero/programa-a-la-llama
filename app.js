@@ -340,11 +340,14 @@
       const i = Number(e.target.dataset.i);
       if (st.teams[i]) { st.teams[i].n = e.target.value; save(); renderWho(); }
     });
-    $('resetScores').addEventListener('click', () => {
-      st.teams.forEach(t => { t.p = 0; });
-      st.fails = {}; st.scored = {}; st.done = {};
-      save(); renderTeams(); renderLevels();
-      say('Marcador a cero.');
+    window.addEventListener('storage', e => {
+      if (e.key !== KEY || running) return;
+      load(null);
+      renderLevels();
+      renderTeams();
+      renderWho();
+      $('code').value = st.codes[st.lvl] ?? '// Escribe aquí vuestro programa\n';
+      updateCount();
     });
 
     window.claude?.hot?.snapshot?.(() => ({ ...st, codes: { ...st.codes, [st.lvl]: $('code').value } }));

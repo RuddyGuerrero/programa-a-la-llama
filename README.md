@@ -24,13 +24,25 @@ Cada comando cuenta como 1 instrucción; un `repite` cuenta 1 más lo que tiene 
 
 1. Primeros pasos · 2. Curvas · 3. La escalera · 4. Hora punta · 5. Salto de arbustos · 6. ¡Gol! · 7. Serpiente · 8. Jefe final
 
-Las soluciones no están en el repositorio: las tiene el profe.
+## Zona del profe
+
+`admin.html` muestra las soluciones, permite cargarlas en el juego y gestionar el marcador. Las soluciones van cifradas en `admin-data.js` (AES-256-GCM, clave derivada de la contraseña con PBKDF2-SHA256), así que sin la contraseña no se pueden leer.
+
+Para cambiar la contraseña o las soluciones:
+
+```
+ADMIN_PASSWORD='nueva-contraseña' node tools/build-admin.js ruta/a/soluciones.md
+```
+
+El archivo de soluciones en claro y la contraseña no se suben al repositorio.
 
 ## Estructura
 
 - `index.html`: página y estilos
 - `engine.js`: intérprete del lenguaje, reglas y niveles (sin DOM)
 - `app.js`: interfaz, animación y marcador por equipos
+- `admin.html` / `admin-data.js`: zona del profe y datos cifrados
+- `tools/build-admin.js`: genera `admin-data.js`
 - `spr/`: sprites sacados del cartel del evento
 
 Es una web estática: basta con abrir `index.html` en el navegador.

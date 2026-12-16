@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zona del profe</title>
+<meta name="claude:search" content="Panel protegido con contraseña para el profesor de un juego de programación por niveles. Tras desbloquearlo muestra las soluciones de cada nivel, permite cargarlas en el juego y gestionar el marcador de los equipos. Estilo de cielo azul y paneles azul marino como un panel de administración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky1:light-dark(#0a74ff,#050d2b);--sky2:light-dark(#4fb4ff,#0b2263);--sky3:light-dark(#c4efff,#173a86);--navy:#0b1a52;--red:#ff1f4b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:linear-gradient(180deg,var(--sky1),var(--sky2) 55%,var(--sky3)) fixed;color:#fff;font:16px/1.5 Rubik,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(16px,3vw) 40px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header img{width:72px;height:72px;border:4px solid var(--navy);border-radius:6px;box-shadow:4px 4px 0 var(--navy)}
+h1{margin:0;font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;text-shadow:3px 3px 0 var(--navy)}
+header a{margin-left:auto;color:#fff;font-weight:700;min-height:44px;display:flex;align-items:center}
+.card{background:var(--navy);border-radius:14px;padding:16px;box-shadow:0 6px 0 #050d2b;margin-top:18px}
+.card h2{margin:0 0 10px;font-size:24px;font-weight:800}
+#lock{max-width:440px;margin:60px auto 0;text-align:center}
+#lock p{margin:0 0 14px}
+#lock form{display:flex;gap:8px;flex-wrap:wrap}
+input{min-height:46px;border:0;border-radius:8px;padding:0 12px;font-size:16px;color:var(--navy);background:#fff}
+#pw{flex:1}
+.btn{min-height:46px;border:0;border-radius:8px;padding:0 16px;font-weight:800;color:#fff;background:var(--red);box-shadow:0 4px 0 #9b0b28}
+.btn.alt{background:#2a4bb0;box-shadow:0 4px 0 #050d2b}
+.btn.warn{background:#ffd23f;color:var(--navy);box-shadow:0 4px 0 #9a7a00}
+#lockMsg{min-height:1.5em;margin-top:10px;font-weight:600;color:#ff9aac}
+#panel[hidden],#lock[hidden]{display:none}
+.sols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.sol{background:#13286f;border-radius:10px;padding:12px;display:grid;gap:8px;align-content:start}
+.sol h3{margin:0;font-size:18px}
+.sol h3 span{font-weight:500;opacity:.8;font-size:15px}
+pre{margin:0;background:#061033;color:#e8efff;border-radius:8px;padding:10px;font:14px/1.55 'JetBrains Mono',monospace;overflow-x:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{min-height:44px;font-size:15px}
+.teams{display:grid;gap:8px}
+.team{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
+.note{opacity:.9;font-size:15px;margin:10px 0 0}
+#msg{min-height:1.5em;font-weight:700;color:#ffd23f;margin:10px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="spr/logo.jpg" alt="Logo de Navarra Code & Game 2026">
+    <h1>Zona del profe</h1>
+    <a href="./">Volver al juego</a>
+  </header>
+
+  <section class="card" id="lock">
+    <h2>Acceso de administrador</h2>
+    <p>Las soluciones están cifradas. Solo se abren con la contraseña del profe.</p>
+    <form id="lockForm">
+      <input id="pw" type="password" autocomplete="current-password" aria-label="Contraseña" placeholder="Contraseña" required>
+      <button class="btn" type="submit" id="enter">Entrar</button>
+    </form>
+    <p id="lockMsg" role="status"></p>
+  </section>
+
+  <div id="panel" hidden>
+    <section class="card">
+      <h2>Soluciones</h2>
+      <div class="sols" id="sols"></div>
+      <p class="note">"Cargar en el juego" escribe la solución en el editor de ese nivel, en este navegador. Si el juego está abierto en otra pestaña, se actualiza solo.</p>
+    </section>
+
+    <section class="card">
+      <h2>Marcador</h2>
+      <div class="teams" id="teams"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" type="button" id="saveTeams">Guardar marcador</button>
+        <button class="btn warn" type="button" id="resetAll">Reiniciar marcador y progreso</button>
+        <button class="btn alt" type="button" id="lockAgain">Cerrar sesión</button>
+      </div>
+      <p id="msg" role="status"></p>
+    </section>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script src="admin-data.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const KEY = 'llama-bot-v1';
+  const LEVELS = window.LlamaEngine ? window.LlamaEngine.LEVELS : [];
+  let sols = [];
+
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+  async function unlock(password) {
+    const d = window.ADMIN_DATA;
+    const enc = new TextEncoder();
+    const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: b64(d.salt), iterations: d.iter, hash: 'SHA-256' },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(d.iv) }, key, b64(d.ct));
+    return JSON.parse(new TextDecoder().decode(plain)).sols;
+  }
+
+  function readState() {
+    let st = null;
+    try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { st = null; }
+    if (!st || !Array.isArray(st.teams)) {
+      st = { lvl: 0, codes: {}, teams: [1, 2, 3, 4].map(i => ({ n: 'Equipo ' + i, p: 0 })), active: 0, fails: {}, scored: {}, done: {} };
+    }
+    return st;
+  }
+  function writeState(st) {
+    try { localStorage.setItem(KEY, JSON.stringify(st)); return true; } catch (e) { return false; }
+  }
+  function say(t) { $('msg').textContent = t; }
+
+  function renderSols() {
+    $('sols').innerHTML = sols.map((s, i) => {
+      const max = LEVELS[i] ? LEVELS[i].max : '?';
+      return `<div class="sol"><h3>${i + 1}. ${esc(s.name)} <span>· máximo ${esc(max)}</span></h3><pre>${esc(s.code)}</pre>
+        <div class="row"><button class="btn alt" type="button" data-copy="${i}">Copiar</button><button class="btn" type="button" data-load="${i}">Cargar en el juego</button></div></div>`;
+    }).join('');
+  }
+
+  function renderTeams() {
+    const st = readState();
+    $('teams').innerHTML = st.teams.map((t, i) => `<div class="team">
+      <input id="tn-${i}" value="${esc(t.n)}" aria-label="Nombre del equipo ${i + 1}">
+      <input id="tp-${i}" type="number" step="10" value="${Number(t.p) || 0}" aria-label="Puntos del equipo ${i + 1}">
+    </div>`).join('');
+  }
+
+  $('lockForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('lockMsg').textContent = 'Comprobando…';
+    $('enter').disabled = true;
+    try {
+      if (!window.ADMIN_DATA || !crypto.subtle) throw new Error('nodata');
+      sols = await unlock($('pw').value);
+      $('pw').value = '';
+      $('lockMsg').textContent = '';
+      $('lock').hidden = true;
+      $('panel').hidden = false;
+      renderSols();
+      renderTeams();
+    } catch (err) {
+      $('lockMsg').textContent = err.message === 'nodata' ? 'Este navegador no puede descifrar los datos.' : 'Contraseña incorrecta.';
+    } finally {
+      $('enter').disabled = false;
+    }
+  });
+
+  $('sols').addEventListener('click', async e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.copy !== undefined) {
+      try { await navigator.clipboard.writeText(sols[Number(b.dataset.copy)].code); b.textContent = '¡Copiada!'; }
+      catch (err) { b.textContent = 'No se pudo copiar'; }
+      setTimeout(() => { b.textContent = 'Copiar'; }, 1500);
+    }
+    if (b.dataset.load !== undefined) {
+      const i = Number(b.dataset.load);
+      const st = readState();
+      st.codes = st.codes || {};
+      st.codes[i] = sols[i].code + '\n';
+      writeState(st);
+      b.textContent = '¡Cargada!';
+      setTimeout(() => { b.textContent = 'Cargar en el juego'; }, 1500);
+    }
+  });
+
+  $('saveTeams').addEventListener('click', () => {
+    const st = readState();
+    st.teams = st.teams.map((t, i) => ({ n: $('tn-' + i).value || t.n, p: Number($('tp-' + i).value) || 0 }));
+    say(writeState(st) ? 'Marcador guardado.' : 'No se pudo guardar en este navegador.');
+  });
+
+  let armed = false;
+  $('resetAll').addEventListener('click', () => {
+    if (!armed) {
+      armed = true;
+      $('resetAll').textContent = '¿Seguro? Pulsa otra vez';
+      setTimeout(() => { armed = false; $('resetAll').textContent = 'Reiniciar marcador y progreso'; }, 4000);
+      return;
+    }
+    armed = false;
+    $('resetAll').textContent = 'Reiniciar marcador y progreso';
+    const st = readState();
+    st.teams.forEach(t => { t.p = 0; });
+    st.fails = {}; st.scored = {}; st.done = {};
+    writeState(st);
+    renderTeams();
+    say('Marcador y progreso a cero.');
+  });
+
+  $('lockAgain').addEventListener('click', () => {
+    sols = [];
+    $('sols').innerHTML = '';
+    $('panel').hidden = true;
+    $('lock').hidden = false;
+    $('pw').focus();
+  });
+
+  window.addEventListener('storage', e => { if (e.key === KEY && !$('panel').hidden) renderTeams(); });
+}
+</script>
+</body>
+</html>
