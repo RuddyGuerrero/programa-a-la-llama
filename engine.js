@@ -398,6 +398,48 @@
         '#C#C.C#C..#',
         '###########'
       ]
+    },
+    {
+      name: 'Paso de cebra', pts: 350, dir: 1, max: 4,
+      tip: 'Nivel extra. Tres carreteras y tres chocolates. Fíjate en cuándo pasan los coches: con un buen espera() cabe en 4.',
+      map: [
+        '############',
+        '###.##.##.##',
+        '###.##.##.##',
+        '#L..C..C..C#',
+        '###.##.##.##',
+        '###.##.##.##',
+        '############'
+      ],
+      cars: [{ path: bounce(3, 1, 5), start: 0 }, { path: bounce(6, 1, 5), start: 3 }, { path: bounce(9, 1, 5), start: 6 }]
+    },
+    {
+      name: 'Saque de esquina', pts: 400, dir: 1, max: 9,
+      tip: 'Nivel extra. El balón solo se mueve hacia donde lo empujas. Para cambiarlo de dirección tendrás que dar la vuelta y empujarlo desde otro lado.',
+      map: [
+        '########',
+        '#...C..#',
+        '#LB....#',
+        '#......#',
+        '#....G.#',
+        '########'
+      ]
+    },
+    {
+      name: 'La gran vuelta', pts: 600, dir: 1, max: 7,
+      tip: 'Nivel extra, el último. Bucles dentro de bucles y un coche que cruza el campo. Si te atropella, piensa dónde poner un espera().',
+      map: [
+        '#########',
+        '#L.C.C..#',
+        '#.#####.#',
+        '#C#####C#',
+        '#.......#',
+        '#C#####C#',
+        '#.#####.#',
+        '#..C.C..#',
+        '#########'
+      ],
+      cars: [{ path: bounceX(4, 1, 7), start: 5 }]
     }
   ];
 

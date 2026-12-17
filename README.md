@@ -22,7 +22,7 @@ Cada comando cuenta como 1 instrucción; un `repite` cuenta 1 más lo que tiene 
 
 ## Niveles
 
-1. Primeros pasos · 2. Curvas · 3. La escalera · 4. Hora punta · 5. Salto de arbustos · 6. ¡Gol! · 7. Serpiente · 8. Jefe final · 9. La vuelta al campo · 10. Bucles dentro de bucles · 11. La fábrica de chocolate
+1. Primeros pasos · 2. Curvas · 3. La escalera · 4. Hora punta · 5. Salto de arbustos · 6. ¡Gol! · 7. Serpiente · 8. Jefe final · 9. La vuelta al campo · 10. Bucles dentro de bucles · 11. La fábrica de chocolate · 12. Paso de cebra · 13. Saque de esquina · 14. La gran vuelta
 
 ## Zona del profe
 
