@@ -361,6 +361,43 @@
         '#########'
       ],
       cars: [{ path: bounceX(3, 4, 7), start: 0 }]
+    },
+    {
+      name: 'La vuelta al campo', pts: 300, dir: 1, max: 5,
+      tip: 'Nivel extra. Cada lado del campo es igual que los demás: si encuentras el trozo que se repite, cabe en 5.',
+      map: [
+        '#######',
+        '#L.C..#',
+        '#.###.#',
+        '#C###C#',
+        '#.###.#',
+        '#..C..#',
+        '#######'
+      ]
+    },
+    {
+      name: 'Bucles dentro de bucles', pts: 350, dir: 1, max: 7,
+      tip: 'Nivel extra. Un repite puede ir dentro de otro repite. Primero piensa cómo bajar un escalón entero.',
+      map: [
+        '############',
+        '#LCCC#######',
+        '####.CCC####',
+        '#######.CCC#',
+        '############'
+      ]
+    },
+    {
+      name: 'La fábrica de chocolate', pts: 500, dir: 1, max: 12,
+      tip: 'Nivel extra. Dentro de una función también puedes usar repite. Y al final, ¡gol!',
+      map: [
+        '###########',
+        '#L.C#C.C#C#',
+        '#G#######.#',
+        '#.#######.#',
+        '#B#######.#',
+        '#C#C.C#C..#',
+        '###########'
+      ]
     }
   ];
 
